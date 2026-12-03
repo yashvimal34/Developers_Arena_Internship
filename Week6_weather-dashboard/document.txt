@@ -1,0 +1,104 @@
+WEATHER DASHBOARD — PROJECT AND CHANGE EXPLANATION
+
+OVERVIEW
+
+This project is a responsive weather dashboard named Weatherly. It is built
+with HTML, CSS, and browser-based JavaScript. It uses OpenWeatherMap to fetch
+current conditions and a five-day forecast. It does not require a JavaScript
+framework or a build step.
+
+HOW THE FILES WORK TOGETHER
+
+- index.html defines the page structure, form, weather panels, saved-city
+  section, forecast section, and buttons. It loads the scripts in this order:
+  storage.js, api.js, then app.js. The deferred scripts run after the HTML is
+  parsed.
+- css/styles.css provides the responsive layout and visual styling.
+- js/api.js is responsible for making requests to OpenWeatherMap and reporting
+  API errors.
+- js/app.js connects the page controls to the API, updates the weather display,
+  manages favorites and units, and handles browser geolocation.
+- js/storage.js reads and writes user preferences using browser Local Storage.
+
+WEATHER API FIX
+
+The app's API module had two problems that stopped weather searches from
+working:
+
+1. The API key check treated the key value already present in the file as a
+   placeholder, and rejected it before making a request. The check now rejects
+   only an empty key or the generic placeholder value
+   "YOUR_OPENWEATHERMAP_API_KEY".
+2. The API base URL already included the current-weather path and query text,
+   while the request function appended another endpoint. That formed an
+   incorrect URL. The base is now the OpenWeatherMap data/2.5 root, and the
+   request function appends the requested endpoint and encoded query
+   parameters once.
+
+The actual key is intentionally not copied into this document. It was checked
+against both OpenWeatherMap endpoints: current weather and forecast requests
+were accepted.
+
+HOW A CITY SEARCH WORKS
+
+1. The user enters a city and submits the search form.
+2. app.js trims the input, shows a loading message, and requests current
+   conditions and forecast data in parallel.
+3. api.js adds the requested endpoint, city or coordinates, units, and API key
+   to the request. It checks the HTTP response and raises a readable error if
+   the request fails.
+4. app.js displays the returned city, date, temperature, conditions, feels-like
+   temperature, humidity, wind, pressure, visibility, and forecast.
+5. The successful city is saved as the last searched city. The loading state is
+   cleared whether the request succeeds or fails.
+
+DASHBOARD FEATURES
+
+- Current conditions: temperature, description, feels-like temperature,
+  humidity, wind speed, pressure, and visibility.
+- Five-day outlook: OpenWeatherMap forecast data is provided in three-hour
+  intervals. The app groups entries by day and selects the entry closest to
+  midday for each day, up to five days.
+- Temperature units: the toggle switches between metric (Celsius and metres
+  per second) and imperial (Fahrenheit and miles per hour), saves the choice,
+  and refreshes the current city when one is loaded.
+- Saved cities: a user can save or remove the displayed city. Selecting a saved
+  city searches for it again.
+- Current location: the location button asks the browser for permission and
+  requests weather using the returned latitude and longitude. It reports when
+  geolocation is unavailable or permission is denied.
+- Startup restore: the saved unit, favorite cities, and last searched city are
+  loaded when the page starts.
+- Status and errors: the page shows progress, success, and error messages,
+  including helpful handling for an unknown city and an invalid or inactive API
+  key.
+
+LOCAL STORAGE
+
+- weatherly_unit: the selected unit, either "metric" or "imperial".
+- weatherly_favorites: the list of saved city names.
+- weatherly_last_city: the most recently searched city.
+
+Storage reads and writes are wrapped in error handling. If saved data cannot be
+read or written, the helper logs a warning rather than preventing the rest of
+the app from loading.
+
+VALIDATION OF THE API CHANGE
+
+- JavaScript syntax checks passed for api.js and app.js.
+- A current-weather request was accepted by OpenWeatherMap.
+- A forecast request was accepted and returned forecast entries.
+
+RUNNING THE PROJECT
+
+Open index.html through a local development server, such as VS Code Live
+Server, then search for a city or use the location button. A local server is
+recommended over opening the file directly because browser APIs and network
+requests may be restricted for file:// pages.
+
+API KEY SAFETY
+
+This is a browser-only app, so a key stored in api.js can be inspected by
+visitors and should not be considered secret. Restrict the key in the
+OpenWeatherMap account to the required API access. For a public production
+site, send weather requests through a backend that keeps the key server-side.

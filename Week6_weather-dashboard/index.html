@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A responsive weather dashboard showing current conditions and a five-day forecast.">
+  <meta name="theme-color" content="#101a33">
+  <title>Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/storage.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Weatherly home">
+        <span class="brand-icon" aria-hidden="true">☀</span>
+        <span>Weatherly</span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="unitToggle" type="button" aria-label="Toggle temperature unit" title="Toggle °C / °F">°C</button>
+        <button class="icon-button" id="locationButton" type="button" aria-label="Use my current location" title="Use my location">⌖</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">WEATHER OVERVIEW</p>
+          <h1>Know before you go.</h1>
+          <p class="subheading">A little forecast can make a big difference.</p>
+        </div>
+        <form class="search-form" id="searchForm" role="search">
+          <label class="sr-only" for="cityInput">Search city</label>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="cityInput" type="search" placeholder="Search for a city..." autocomplete="off" required>
+          <button type="submit">Search</button>
+        </form>
+      </section>
+
+      <div class="status-message" id="statusMessage" role="status" aria-live="polite">
+        Enter a city to see its weather.
+      </div>
+
+      <section class="dashboard-grid" aria-label="Weather information">
+        <article class="panel current-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CURRENT WEATHER</p>
+              <h2 id="cityName">Your city</h2>
+              <p class="muted" id="currentDate">Search for a location to begin</p>
+            </div>
+            <span class="live-dot" aria-label="Live weather data"></span>
+          </div>
+
+          <div class="current-main">
+            <div>
+              <div class="temperature" id="currentTemp">--<span>°C</span></div>
+              <p class="condition" id="currentDescription">Waiting for weather data</p>
+              <p class="feels-like" id="feelsLike">Feels like --°</p>
+            </div>
+            <div class="weather-art" id="currentIcon" aria-hidden="true">🌤️</div>
+          </div>
+
+          <div class="weather-stats">
+            <div class="stat">
+              <span class="stat-icon" aria-hidden="true">💧</span>
+              <div><span class="stat-label">Humidity</span><strong id="humidity">--%</strong></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon" aria-hidden="true">💨</span>
+              <div><span class="stat-label">Wind speed</span><strong id="wind">--</strong></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon" aria-hidden="true">🌡️</span>
+              <div><span class="stat-label">Pressure</span><strong id="pressure">-- hPa</strong></div>
+            </div>
+            <div class="stat">
+              <span class="stat-icon" aria-hidden="true">👁️</span>
+              <div><span class="stat-label">Visibility</span><strong id="visibility">-- km</strong></div>
+            </div>
+          </div>
+          <button class="favorite-button" id="favoriteButton" type="button" disabled>☆ Save this city</button>
+        </article>
+
+        <aside class="panel side-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">YOUR PLACES</p><h2>Saved cities</h2></div>
+          </div>
+          <p class="muted small-copy">Keep an eye on the places that matter to you.</p>
+          <div id="favoritesList" class="favorites-list">
+            <p class="empty-state">Your saved cities will appear here.</p>
+          </div>
+        </aside>
+
+        <article class="panel forecast-panel">
+          <div class="panel-heading forecast-heading">
+            <div><p class="eyebrow">PLAN AHEAD</p><h2>5-day forecast</h2></div>
+            <span class="muted small-copy">Daily outlook</span>
+          </div>
+          <div id="forecastList" class="forecast-list">
+            <div class="forecast-placeholder">Your five-day forecast will appear here after you search for a city.</div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>Weatherly</span>
+      <span>Weather data provided by OpenWeatherMap</span>
+    </footer>
+  </div>
+</body>
+</html>
