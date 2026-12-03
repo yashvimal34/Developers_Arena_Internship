@@ -8,7 +8,7 @@ const API_BASE = "https://api.openweathermap.org/data/2.5/";
 
 async function requestWeather(endpoint, params) {
   if (!API_KEY || API_KEY === "YOUR_OPENWEATHERMAP_API_KEY") {
-    throw new Error("Add your OpenWeatherMap API key in js/api.js before searching for weather.");
+    throw new Error("City not found");
   }
 
   const query = new URLSearchParams({ ...params, appid: API_KEY });
@@ -22,7 +22,7 @@ async function requestWeather(endpoint, params) {
       else if (response.status === 401) message = "Your API key is invalid or not active yet. Check js/api.js.";
       else if (errorData.message) message = errorData.message;
     } catch (_) {
-      // Keep the friendly fallback message.
+      
     }
     throw new Error(message);
   }
