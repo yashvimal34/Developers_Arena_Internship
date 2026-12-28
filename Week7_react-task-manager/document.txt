@@ -1,0 +1,183 @@
+REACT TASK MANAGER - PROJECT DOCUMENTATION
+==========================================
+
+Purpose
+-------
+This document explains how the React Task Manager is organized and how its
+features work. README.md is the short project overview and quick-start guide;
+this file provides implementation and behavior details.
+
+
+Application overview
+-------------------
+The project is a single-page task manager built with React 18 and Create React
+App (react-scripts). Users can create tasks, assign categories, edit task
+details, mark tasks complete or active, delete tasks, filter and sort the
+visible list, and keep task data in the browser between visits.
+
+The app does not use a server, account system, or remote database. Each
+browser's Local Storage holds its own task list.
+
+
+Project files
+-------------
+package.json
+    Project metadata, dependencies, and npm scripts. The "dev" and "start"
+    scripts both launch the Create React App development server. "build"
+    creates the production build, and "test" starts the configured test
+    runner.
+
+package-lock.json
+    Records the resolved dependency tree created during npm install so that
+    future installations can reproduce the installed package versions.
+
+public/index.html
+    HTML page served by the app. It defines the page metadata and the
+    <div id="root"> element where React mounts the interface.
+
+src/index.js
+    JavaScript entry point. It creates a React root in the HTML root element,
+    then renders App inside React.StrictMode.
+
+src/App.js
+    Owns the task list, selected filter, and selected sort order. It contains
+    task operations, Local Storage synchronization, filtering, sorting, and
+    the overall page structure.
+
+src/App.css
+    Defines the global styles and the layout and appearance of the task
+    manager, controls, task list, and responsive mobile layout.
+
+src/components/TaskInput.js
+    Form for entering a new task title and selecting its category.
+
+src/components/TaskList.js
+    Displays the current visible tasks. Shows an empty-state message when
+    there are no tasks matching the selected filter.
+
+src/components/TaskItem.js
+    Displays one task and provides its completion checkbox, edit form,
+    category, and delete action.
+
+README.md
+    Short project summary, requirements, and quick-start instructions.
+
+
+Task data and state
+-------------------
+Each task is represented by an object containing:
+
+    id          A generated identifier used to target the task.
+    title       The task's text.
+    category    Personal, Work, Study, or Other.
+    completed   Whether the task is currently completed.
+    createdAt   The creation time in milliseconds, used for date ordering.
+
+App.js stores the task array in React state. It also stores the currently
+selected filter ("all", "active", or "completed") and sort order ("newest",
+"oldest", or "alphabetical"). State changes cause React to render the updated
+interface.
+
+
+How the task features work
+--------------------------
+Adding a task:
+    TaskInput trims surrounding whitespace and rejects an empty title. It
+    passes the clean title and selected category to App.js. App.js creates a
+    new, active task with a generated ID and creation timestamp, then adds it
+    to the beginning of the task array. The input form resets after submission.
+    Titles are limited to 120 characters.
+
+Editing a task:
+    TaskItem switches between display mode and an edit form. Saving trims and
+    validates the title, then calls the edit handler in App.js to update the
+    title and category. Cancel restores the values that were present when
+    editing started. Completed tasks cannot be edited from the interface.
+
+Completing a task:
+    The checkbox toggles the task's completed value. Completed titles are
+    visually muted and shown with a line through them. The task can be
+    returned to active by unchecking it.
+
+Deleting a task:
+    The delete action removes the selected task from the task array.
+
+Filtering:
+    "All" displays every task, "Active" displays tasks that are not complete,
+    and "Completed" displays completed tasks. Filtering affects the list
+    display but does not remove tasks from stored data.
+
+Sorting:
+    "Newest first" orders tasks by descending creation time; "Oldest first"
+    orders them by ascending creation time; "Alphabetical" orders them by
+    title.
+
+Task counts:
+    The footer count is calculated from the full task array, so it reports all
+    active and completed tasks even when the visible list is filtered.
+
+
+Persistence
+-----------
+App.js uses the Local Storage key "react-task-manager-tasks".
+
+When the app first mounts, it reads that key and parses its JSON value. If the
+stored value is a JSON array, the array is loaded as the task state. Errors
+while reading or parsing saved data are logged to the browser console.
+
+Whenever the task state changes, the app serializes the array as JSON and
+writes it back to Local Storage. Filter and sort selections are held in React
+state only; they are not saved.
+
+Because storage is browser-local, clearing browser site data removes saved
+tasks. Tasks do not automatically follow the user to another browser or
+device.
+
+
+Component communication
+-----------------------
+App.js passes callback props down to the components:
+
+    TaskInput receives onAddTask.
+    TaskList receives the visible tasks and the delete, edit, and toggle
+    callbacks.
+    TaskList passes each task and those callbacks to TaskItem.
+
+Child components report user actions through these callbacks. App.js remains
+the single owner of the task collection, so updates to a task are reflected
+consistently in filtering, sorting, counts, and persistence.
+
+
+Styling and usability
+---------------------
+App.css provides a centered task-manager card, form controls, filter buttons,
+sort selection, task rows, category labels, and action buttons. The layout
+adapts at narrow screen widths by wrapping controls and task content.
+
+Inputs have labels or accessible names, buttons use appropriate button types,
+and visible keyboard focus styles are provided. The checkbox's accessible
+label describes whether it will mark the task active or completed.
+
+
+Development and verification
+----------------------------
+Install the project's dependencies from this directory:
+
+    npm install
+
+Start the local development server:
+
+    npm run dev
+
+The "dev" script runs react-scripts start. "npm start" is retained as an
+equivalent command. The server prints the local address, usually
+http://localhost:3000.
+
+Create an optimized production build:
+
+    npm run build
+
+The production build completed successfully during project verification.
+The development server also started and compiled the app. npm install may
+report advisories in transitive dependencies; those dependencies were not
+upgraded as part of the development-script fix.
