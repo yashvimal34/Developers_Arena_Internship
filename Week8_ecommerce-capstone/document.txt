@@ -1,0 +1,112 @@
+FORMA STOREFRONT - IMPLEMENTATION WALKTHROUGH
+==============================================
+
+Purpose
+-------
+This note describes how the current codebase is put together and what has
+been completed during setup. It is an engineering-oriented walkthrough, not
+a copy of the project overview.
+
+Application startup and navigation
+----------------------------------
+The browser entry point is src/index.js. It mounts the React application,
+loads the shared stylesheet, and wraps the app in BrowserRouter, AuthProvider,
+and CartProvider. Those providers make navigation, account state, and cart
+state available throughout the page tree.
+
+src/App.js defines the routes:
+
+  /                 Product storefront
+  /products/:id     Details for one product
+  /cart             Current cart
+  /checkout         Checkout, available after signing in
+  /login            Sign-in and account creation
+
+The storefront, product detail, cart, and checkout pages are loaded lazily.
+While a page chunk is being loaded, the app displays a small loading state.
+Unknown paths show a not-found page.
+
+How products get onto the page
+------------------------------
+src/services/api.js contains the requests to FakeStoreAPI. The catalog page
+uses src/hooks/useProducts.js to load the product list, and the detail page
+requests one product using its route id. Both pages show a loading state while
+waiting and an error message if the request fails.
+
+On the home page, the loaded list can be narrowed by title search or category.
+The visible products can also be ordered by price or rating. Product cards
+link to the detail view and have a quick-add action. The detail view shows
+the product image, description, price, and rating, and can add the item to
+the cart.
+
+Cart and checkout behavior
+--------------------------
+src/contexts/CartContext.js owns the shared cart. A cart entry keeps the
+product details needed for display plus a quantity. The cart page allows
+quantity changes and item removal, and the context calculates the item count
+and subtotal used by the navigation badge and order summary. Cart contents
+are saved in browser Local Storage so a refresh does not immediately clear
+them.
+
+Checkout is protected by the route in src/App.js. A visitor who is not signed
+in is sent to the login page and returned toward checkout after authentication.
+The checkout form checks the delivery fields before accepting an order. A
+successful demo checkout stores an order record in Local Storage, clears the
+cart, and shows a confirmation reference. There is no payment step or external
+order submission.
+
+Account behavior
+----------------
+src/contexts/AuthContext.js provides register, login, and logout operations.
+The login page in src/App.js validates the form and displays account errors.
+Account records and the current signed-in user are saved in Local Storage;
+the navbar changes to show a greeting and sign-out control when a user is
+signed in.
+
+This is simulated, browser-only authentication. Passwords are stored as
+ordinary Local Storage values, so this implementation is for demonstration
+only and must not be used to protect real accounts or personal information.
+
+Interface and responsive layout
+-------------------------------
+src/styles/global.css holds the site's visual system and page layouts. It
+styles the header, storefront hero, product grid, forms, cart, checkout, and
+loading states. CSS breakpoints rearrange the product grid and multi-column
+pages for narrower screens. Product images are marked for lazy loading in
+the product cards.
+
+Project setup completed
+-----------------------
+The project uses Create React App through react-scripts. The dependencies
+declared in package.json were installed, and package-lock.json was generated
+so npm can reproduce the resolved dependency tree.
+
+The scripts available for local work are:
+
+  npm install       Install the project dependencies
+  npm run dev       Start the development server
+  npm start         Start the same server using the original CRA command
+  npm run build     Create an optimized production build
+  npm test          Start the CRA test runner
+
+The dev script was added because npm run dev was not previously defined.
+The root .gitignore now excludes node_modules, generated build output,
+coverage results, and local environment files while allowing an example
+environment file to be tracked.
+
+Verification and current limitations
+------------------------------------
+The production build completed successfully with npm run build. The
+development command started and compiled the app; the legacy Create React
+App/Webpack toolchain printed deprecation and asset-path warnings. Running
+the test runner found no test files, so there are currently no automated
+project tests.
+
+During installation, npm reported 41 dependency advisories: 9 low,
+10 moderate, 21 high, and 1 critical. No automatic or forceful dependency
+upgrade was applied because that could introduce breaking changes to this
+older Create React App toolchain.
+
+The app also depends on network access to retrieve the product catalog and
+remote product images. Its cart, accounts, and demo orders are local browser
+data rather than a shared backend.
